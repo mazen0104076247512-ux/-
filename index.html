@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" data-accent="cyan" data-bg="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="ميقات — ساعة إيقاف ومؤقت تنازلي حتى 99 ساعة ووضع تركيز بومودورو مع موسيقى خاصة وخلفيات مخصصة ويعمل بدون إنترنت." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>ميقات — ساعة إيقاف ومؤقت ذكي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient & Custom Background Layers -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="custom-bg-layer" id="customBgLayer"></div>
+    <div class="custom-bg-overlay" id="customBgOverlay"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-stars" id="ambientStars"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Zen / Fullscreen Exit Hint -->
+  <button id="zenExitBtn" class="zen-exit-btn" type="button" aria-label="إنهاء وضع ملء الشاشة" title="إنهاء وضع ملء الشاشة (F)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="4 14 10 14 10 20"></polyline>
+      <polyline points="20 10 14 10 14 4"></polyline>
+      <line x1="14" y1="10" x2="21" y2="3"></line>
+      <line x1="3" y1="21" x2="10" y2="14"></line>
+    </svg>
+    <span>خروج</span>
+  </button>
+
+  <div class="app-shell" id="appShell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5"></path>
+            <path d="M9 2h6"></path>
+            <path d="M12 2v3"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-name">ميقات</h1>
+            <span class="offline-pill" id="offlinePill" title="التطبيق يعمل بدون إنترنت">
+              <span class="offline-dot"></span>
+              <span id="offlineLabel">أوف لاين</span>
+            </span>
+          </div>
+          <span class="brand-sub" id="liveClockLabel">ساعة إيقاف ومؤقت ذكي</span>
+        </div>
+      </div>
+
+      <!-- Segmented Mode Switcher -->
+      <nav class="mode-tabs" role="tablist" aria-label="أوضاع التوقيت">
+        <button class="mode-tab active" role="tab" aria-selected="true" data-mode="stopwatch" id="tab-stopwatch">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2 2"></path>
+            <path d="M9 2h6"></path>
+          </svg>
+          <span>ساعة إيقاف</span>
+          <span class="tab-live-dot" id="dot-stopwatch" hidden></span>
+        </button>
+
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="timer" id="tab-timer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 22h14"></path>
+            <path d="M5 2h14"></path>
+            <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>
+            <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>
+          </svg>
+          <span>مؤقت تنازلي</span>
+          <span class="tab-live-dot" id="dot-timer" hidden></span>
+        </button>
+
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="pomodoro" id="tab-pomodoro">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7z"></path>
+            <path d="M9 21h6"></path>
+          </svg>
+          <span>التركيز</span>
+          <span class="tab-live-dot" id="dot-pomodoro" hidden></span>
+        </button>
+
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="history" id="tab-history">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v5h5"></path>
+            <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path>
+            <path d="M12 7v5l4 2"></path>
+          </svg>
+          <span>السجل</span>
+        </button>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <button id="installAppBtn" class="icon-btn install-btn" type="button" title="تثبيت التطبيق على جهازك" aria-label="تثبيت التطبيق" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+        <button id="musicBtn" class="icon-btn" type="button" title="الموسيقى الخاصة والأصوات الهادئة (P)" aria-label="فتح مشغل الموسيقى والأصوات">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </button>
+        <button id="bgBtn" class="icon-btn" type="button" title="تغيير الخلفية والمظهر (B)" aria-label="تغيير الخلفية">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </button>
+        <button id="muteBtn" class="icon-btn" type="button" title="كتم أو تشغيل الصوت (M)" aria-label="كتم أو تشغيل الصوت" aria-pressed="false">
+          <svg class="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="shortcutsBtn" class="icon-btn" type="button" title="اختصارات لوحة المفاتيح (?)" aria-label="اختصارات لوحة المفاتيح">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+            <line x1="6" y1="8" x2="6" y2="8"></line>
+            <line x1="10" y1="8" x2="10" y2="8"></line>
+            <line x1="14" y1="8" x2="14" y2="8"></line>
+            <line x1="18" y1="8" x2="18" y2="8"></line>
+            <line x1="6" y1="12" x2="6" y2="12"></line>
+            <line x1="10" y1="12" x2="10" y2="12"></line>
+            <line x1="14" y1="12" x2="14" y2="12"></line>
+            <line x1="18" y1="12" x2="18" y2="12"></line>
+            <line x1="7" y1="16" x2="17" y2="16"></line>
+          </svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" title="الإعدادات والمظهر" aria-label="الإعدادات والمظهر">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="main-stage">
+      <!-- Session Goal Input -->
+      <div class="goal-wrap" id="goalWrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <circle cx="12" cy="12" r="6"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+        </svg>
+        <input
+          id="sessionGoalInput"
+          class="goal-input"
+          type="text"
+          maxlength="48"
+          placeholder="اكتب هدف الجلسة هنا (مثال: مذاكرة الفصل الثالث)..."
+          aria-label="هدف الجلسة الحالية"
+        />
+      </div>
+
+      <!-- Pomodoro Phase Switcher -->
+      <div class="sub-switcher" id="pomodoroPhases" hidden>
+        <button class="pill-btn active" data-phase="focus" type="button">تركيز</button>
+        <button class="pill-btn" data-phase="shortBreak" type="button">استراحة قصيرة</button>
+        <button class="pill-btn" data-phase="longBreak" type="button">استراحة طويلة</button>
+      </div>
+
+      <!-- Dial Container -->
+      <section class="dial-section" id="dialSection" aria-label="عرض التوقيت الرئيسي">
+        <div class="dial-wrapper" id="dialWrapper">
+          <!-- Fullscreen expand icon -->
+          <button id="fullscreenBtn" class="dial-expand-btn" type="button" title="وضع ملء الشاشة (F)" aria-label="تفعيل وضع ملء الشاشة">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
+
+          <!-- Circular SVG Ring -->
+          <svg class="dial-svg" viewBox="0 0 360 360" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--accent-1)" />
+                <stop offset="100%" stop-color="var(--accent-2)" />
+              </linearGradient>
+              <filter id="ringGlow" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <circle class="dial-halo" cx="180" cy="180" r="158"></circle>
+            <g id="dialTicks" class="dial-ticks"></g>
+            <circle class="dial-track" cx="180" cy="180" r="152"></circle>
+            <circle
+              id="dialProgress"
+              class="dial-progress"
+              cx="180"
+              cy="180"
+              r="152"
+              stroke="url(#ringGradient)"
+              filter="url(#ringGlow)"
+              transform="rotate(-90 180 180)"
+            ></circle>
+            <circle id="dialDot" class="dial-dot" cx="180" cy="28" r="6"></circle>
+          </svg>
+
+          <!-- Center Readout -->
+          <div class="dial-center">
+            <span class="dial-status-badge" id="dialStatusBadge">جاهز للبدء</span>
+
+            <!-- Standard Display -->
+            <div class="time-display" id="timeDisplay" dir="ltr" role="timer" aria-live="off">
+              <span id="timeMain">00:00:00</span><span id="timeSub" class="time-sub">.00</span>
+            </div>
+
+            <!-- Interactive Timer Editor -->
+            <div class="timer-editor" id="timerEditor" dir="ltr" hidden>
+              <div class="time-unit">
+                <button class="unit-nudge" data-unit="hours" data-delta="1" type="button" aria-label="زيادة الساعات">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                </button>
+                <input id="inputHours" class="unit-input" type="text" inputmode="numeric" maxlength="2" value="99" aria-label="الساعات" />
+                <button class="unit-nudge" data-unit="hours" data-delta="-1" type="button" aria-label="إنقاص الساعات">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <span class="unit-label" dir="rtl">ساعة</span>
+              </div>
+              <span class="unit-sep">:</span>
+              <div class="time-unit">
+                <button class="unit-nudge" data-unit="minutes" data-delta="1" type="button" aria-label="زيادة الدقائق">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                </button>
+                <input id="inputMinutes" class="unit-input" type="text" inputmode="numeric" maxlength="2" value="00" aria-label="الدقائق" />
+                <button class="unit-nudge" data-unit="minutes" data-delta="-1" type="button" aria-label="إنقاص الدقائق">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <span class="unit-label" dir="rtl">دقيقة</span>
+              </div>
+              <span class="unit-sep">:</span>
+              <div class="time-unit">
+                <button class="unit-nudge" data-unit="seconds" data-delta="1" type="button" aria-label="زيادة الثواني">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                </button>
+                <input id="inputSeconds" class="unit-input" type="text" inputmode="numeric" maxlength="2" value="00" aria-label="الثواني" />
+                <button class="unit-nudge" data-unit="seconds" data-delta="-1" type="button" aria-label="إنقاص الثواني">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <span class="unit-label" dir="rtl">ثانية</span>
+              </div>
+            </div>
+
+            <div class="dial-meta" id="dialMeta">
+              <span id="dialMetaText" class="dial-meta-text">اضغط بدء أو المسافة للتشغيل</span>
+            </div>
+
+            <div class="session-dots" id="sessionDots" hidden aria-label="تقدم جولات التركيز"></div>
+          </div>
+        </div>
+
+        <!-- Primary Controls -->
+        <div class="controls-bar">
+          <button id="resetBtn" class="ctrl-btn ctrl-secondary" type="button" title="إعادة ضبط (R)" aria-label="إعادة ضبط" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="ctrl-label">إعادة</span>
+          </button>
+
+          <button id="startPauseBtn" class="ctrl-btn ctrl-primary" type="button" title="بدء / إيقاف مؤقت (Space)" aria-label="بدء">
+            <svg class="icon-play" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7.5 4.5v15l12-7.5-12-7.5z"></path>
+            </svg>
+            <svg class="icon-pause" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+              <rect x="6" y="4.5" width="4.5" height="15" rx="1.5"></rect>
+              <rect x="13.5" y="4.5" width="4.5" height="15" rx="1.5"></rect>
+            </svg>
+          </button>
+
+          <button id="contextBtn" class="ctrl-btn ctrl-secondary" type="button" title="تسجيل لفة (L)" aria-label="تسجيل لفة" disabled>
+            <svg class="icon-lap" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+              <line x1="4" y1="22" x2="4" y2="15"></line>
+            </svg>
+            <svg class="icon-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <svg class="icon-skip" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+            <span class="ctrl-label" id="contextLabel">لفة</span>
+          </button>
+        </div>
+
+        <!-- Subtle keyboard hints -->
+        <div class="inline-hints" id="inlineHints">
+          <span><kbd>مسافة</kbd> بدء/إيقاف</span>
+          <span id="hintContext"><kbd>L</kbd> لفة</span>
+          <span><kbd>P</kbd> موسيقى</span>
+          <span><kbd>B</kbd> خلفية</span>
+          <span><kbd>F</kbd> ملء الشاشة</span>
+        </div>
+      </section>
+
+      <!-- 1. Stopwatch Laps Panel -->
+      <section class="panel-card" id="stopwatchPanel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2>سجل اللفات</h2>
+            <span class="count-badge" id="lapCountBadge">0</span>
+          </div>
+          <div class="panel-actions">
+            <button id="saveStopwatchSessionBtn" class="chip-btn chip-accent" type="button" disabled title="حفظ الوقت الحالي في السجل">حفظ الجلسة</button>
+            <button id="toggleMsBtn" class="chip-btn active" type="button" title="إظهار أو إخفاء أجزاء الثانية">أجزاء الثانية</button>
+            <button id="copyLapsBtn" class="chip-btn" type="button" disabled>نسخ</button>
+            <button id="exportLapsBtn" class="chip-btn" type="button" disabled>تصدير CSV</button>
+            <button id="clearLapsBtn" class="chip-btn chip-danger" type="button" disabled>مسح</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="lapStatsGrid" hidden>
+          <div class="stat-item">
+            <span class="stat-label">أسرع لفة</span>
+            <span class="stat-value stat-best" id="statFastest" dir="ltr">--:--</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">أبطأ لفة</span>
+            <span class="stat-value stat-worst" id="statSlowest" dir="ltr">--:--</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">المتوسط</span>
+            <span class="stat-value" id="statAverage" dir="ltr">--:--</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">اللفة الحالية</span>
+            <span class="stat-value" id="statCurrentLap" dir="ltr">00:00.00</span>
+          </div>
+        </div>
+
+        <div class="laps-list-wrap">
+          <div class="empty-state" id="lapsEmptyState">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+              <line x1="4" y1="22" x2="4" y2="15"></line>
+            </svg>
+            <p>لا توجد لفات مسجلة بعد — اضغط <strong>لفة</strong> أو مفتاح <kbd>L</kbd> أثناء التشغيل.</p>
+          </div>
+
+          <table class="laps-table" id="lapsTable" hidden>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الاسم</th>
+                <th>زمن اللفة</th>
+                <th>الوقت الكلي</th>
+                <th>الفرق</th>
+              </tr>
+            </thead>
+            <tbody id="lapsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. Timer Presets & Saved Timers Panel -->
+      <section class="panel-card" id="timerPanel" hidden>
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2>مؤقتات سريعة ومخصصة</h2>
+          </div>
+          <button id="savePresetBtn" class="chip-btn chip-accent" type="button">+ حفظ المؤقت الحالي</button>
+        </div>
+
+        <div class="presets-grid" id="quickPresetsGrid">
+          <button class="preset-card" type="button" data-seconds="60">
+            <span class="preset-time" dir="ltr">00:01:00</span>
+            <span class="preset-name">دقيقة واحدة</span>
+          </button>
+          <button class="preset-card" type="button" data-seconds="300">
+            <span class="preset-time" dir="ltr">00:05:00</span>
+            <span class="preset-name">5 دقائق</span>
+          </button>
+          <button class="preset-card" type="button" data-seconds="900">
+            <span class="preset-time" dir="ltr">00:15:00</span>
+            <span class="preset-name">15 دقيقة</span>
+          </button>
+          <button class="preset-card" type="button" data-seconds="1500">
+            <span class="preset-time" dir="ltr">00:25:00</span>
+            <span class="preset-name">جلسة 25 د</span>
+          </button>
+          <button class="preset-card" type="button" data-seconds="3600">
+            <span class="preset-time" dir="ltr">01:00:00</span>
+            <span class="preset-name">ساعة كاملة</span>
+          </button>
+          <button class="preset-card preset-featured" type="button" data-seconds="356400">
+            <span class="preset-time" dir="ltr">99:00:00</span>
+            <span class="preset-name">تحدي 99 ساعة</span>
+          </button>
+        </div>
+
+        <div class="saved-presets-wrap" id="savedPresetsWrap" hidden>
+          <h3 class="sub-heading">مؤقتاتك المحفوظة</h3>
+          <div class="presets-grid" id="savedPresetsGrid"></div>
+        </div>
+      </section>
+
+      <!-- 3. Pomodoro Stats & Quick Settings Panel -->
+      <section class="panel-card" id="pomodoroPanel" hidden>
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2>إحصائيات التركيز اليوم</h2>
+          </div>
+          <button id="resetPomoStatsBtn" class="chip-btn chip-danger" type="button">تصفير الإحصائيات</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">الجلسات المكتملة</span>
+            <span class="stat-value" id="pomoCompletedToday">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">إجمالي التركيز</span>
+            <span class="stat-value" id="pomoMinutesToday">0 د</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">الجولة الحالية</span>
+            <span class="stat-value" id="pomoCurrentRound">1 / 4</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">الانتقال التلقائي</span>
+            <button id="pomoAutoToggle" class="mini-switch" type="button" aria-pressed="false">معطّل</button>
+          </div>
+        </div>
+
+        <div class="pomo-durations">
+          <label class="duration-field">
+            <span>تركيز (د)</span>
+            <input id="pomoFocusInput" type="number" min="1" max="120" value="25" />
+          </label>
+          <label class="duration-field">
+            <span>استراحة قصيرة (د)</span>
+            <input id="pomoShortInput" type="number" min="1" max="60" value="5" />
+          </label>
+          <label class="duration-field">
+            <span>استراحة طويلة (د)</span>
+            <input id="pomoLongInput" type="number" min="1" max="90" value="15" />
+          </label>
+        </div>
+      </section>
+
+      <!-- 4. Session History & Achievements Panel -->
+      <section class="panel-card history-main-panel" id="historyPanel" hidden>
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2>سجل الجلسات والإنجازات</h2>
+            <span class="count-badge" id="historyCountBadge">0</span>
+          </div>
+          <div class="panel-actions">
+            <button id="exportHistoryBtn" class="chip-btn" type="button" disabled>تصدير CSV</button>
+            <button id="clearHistoryBtn" class="chip-btn chip-danger" type="button" disabled>مسح السجل</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">جلسات اليوم</span>
+            <span class="stat-value" id="histTodayCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">إجمالي وقت اليوم</span>
+            <span class="stat-value" id="histTodayTime" dir="ltr">00:00:00</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">إجمالي كل الجلسات</span>
+            <span class="stat-value" id="histTotalCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">إجمالي الوقت المسجل</span>
+            <span class="stat-value" id="histTotalTime" dir="ltr">00:00:00</span>
+          </div>
+        </div>
+
+        <div class="history-filters" id="historyFilters">
+          <button type="button" class="pill-btn active" data-filter="all">الكل</button>
+          <button type="button" class="pill-btn" data-filter="stopwatch">ساعة إيقاف</button>
+          <button type="button" class="pill-btn" data-filter="timer">مؤقت تنازلي</button>
+          <button type="button" class="pill-btn" data-filter="pomodoro">تركيز</button>
+        </div>
+
+        <div class="history-list-wrap" id="historyListWrap">
+          <div class="empty-state" id="historyEmptyState">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v5h5"></path>
+              <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path>
+              <path d="M12 7v5l4 2"></path>
+            </svg>
+            <p>لا توجد جلسات محفوظة بعد — تُسجَّل المؤقتات وجلسات التركيز تلقائياً عند اكتمالها، ويمكنك حفظ جلسات ساعة الإيقاف يدوياً.</p>
+          </div>
+          <div class="history-items" id="historyItems" hidden></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Mini Music Player -->
+  <div class="mini-player" id="miniPlayer" hidden>
+    <button id="miniOpenBtn" class="mini-player-art" type="button" title="فتح مشغل الموسيقى">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+    </button>
+    <div class="mini-player-info" id="miniPlayerInfo">
+      <span class="mini-track-title" id="miniTrackTitle">لا يوجد مقطع</span>
+      <div class="mini-progress-bar">
+        <div class="mini-progress-fill" id="miniProgressFill"></div>
+      </div>
+    </div>
+    <div class="mini-player-controls">
+      <button id="miniPrevBtn" class="mini-ctrl" type="button" aria-label="السابق">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"></polygon><rect x="17" y="4" width="2.5" height="16" rx="1"></rect></svg>
+      </button>
+      <button id="miniPlayBtn" class="mini-ctrl mini-play" type="button" aria-label="تشغيل أو إيقاف">
+        <svg class="mini-ico-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.5v15l12-7.5-12-7.5z"></path></svg>
+        <svg class="mini-ico-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6" y="4.5" width="4.5" height="15" rx="1"></rect><rect x="13.5" y="4.5" width="4.5" height="15" rx="1"></rect></svg>
+      </button>
+      <button id="miniNextBtn" class="mini-ctrl" type="button" aria-label="التالي">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"></polygon><rect x="4.5" y="4" width="2.5" height="16" rx="1"></rect></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Music & Ambient Audio Studio Modal -->
+  <div class="modal-backdrop" id="musicModal" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="musicTitle">
+      <div class="modal-header">
+        <h2 id="musicTitle">الموسيقى الخاصة والأصوات الهادئة</h2>
+        <button class="icon-btn modal-close" data-close="musicModal" type="button" aria-label="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs" id="musicModalTabs">
+        <button type="button" class="pill-btn active" data-mtab="custom">موسيقاي الخاصة</button>
+        <button type="button" class="pill-btn" data-mtab="ambient">أصوات تركيز مدمجة (أوف لاين)</button>
+      </div>
+
+      <!-- Custom Music Upload & Player -->
+      <div class="modal-body" id="musicCustomPane">
+        <label class="drop-zone" id="musicDropZone">
+          <input id="musicFileInput" type="file" accept="audio/*" multiple hidden />
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <div>
+            <strong>اضغط لاختيار ملفات صوتية أو اسحبها هنا</strong>
+            <p class="setting-desc">MP3 / WAV / OGG / M4A — تُحفظ على جهازك وتعمل بدون إنترنت</p>
+          </div>
+        </label>
+
+        <div class="player-deck">
+          <div class="player-now">
+            <span class="player-title" id="playerTitle">لم يتم اختيار مقطع</span>
+            <span class="player-time" id="playerTime" dir="ltr">00:00 / 00:00</span>
+          </div>
+          <input id="playerSeek" class="range-slider" type="range" min="0" max="100" value="0" aria-label="شريط تقدم المقطع" />
+          <div class="player-controls-row">
+            <button id="shuffleBtn" class="icon-mini" type="button" title="تشغيل عشوائي" aria-label="تشغيل عشوائي" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+            </button>
+            <button id="prevTrackBtn" class="icon-mini" type="button" title="المقطع السابق" aria-label="المقطع السابق">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"></polygon><rect x="17" y="4" width="2.5" height="16" rx="1"></rect></svg>
+            </button>
+            <button id="playTrackBtn" class="btn-circle-sm" type="button" title="تشغيل أو إيقاف" aria-label="تشغيل أو إيقاف">
+              <svg class="deck-ico-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.5v15l12-7.5-12-7.5z"></path></svg>
+              <svg class="deck-ico-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6" y="4.5" width="4.5" height="15" rx="1"></rect><rect x="13.5" y="4.5" width="4.5" height="15" rx="1"></rect></svg>
+            </button>
+            <button id="nextTrackBtn" class="icon-mini" type="button" title="المقطع التالي" aria-label="المقطع التالي">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"></polygon><rect x="4.5" y="4" width="2.5" height="16" rx="1"></rect></svg>
+            </button>
+            <button id="loopBtn" class="icon-mini is-active" type="button" title="تكرار القائمة" aria-label="تكرار" aria-pressed="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+            </button>
+          </div>
+          <div class="volume-row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            <input id="musicVolumeSlider" class="range-slider" type="range" min="0" max="1" step="0.02" value="0.7" aria-label="مستوى صوت الموسيقى" />
+            <span id="musicVolumeLabel" dir="ltr">70%</span>
+          </div>
+        </div>
+
+        <div class="playlist-head">
+          <span>قائمة التشغيل (<span id="playlistCount">0</span>)</span>
+          <button id="clearPlaylistBtn" class="chip-btn chip-danger" type="button" disabled>مسح الكل</button>
+        </div>
+        <div class="playlist-wrap" id="playlistWrap">
+          <p class="playlist-empty" id="playlistEmpty">أضف مقاطعك الصوتية المفضلة لتعمل معك أثناء المذاكرة أو التمرين حتى بدون إنترنت.</p>
+          <div class="playlist-items" id="playlistItems"></div>
+        </div>
+      </div>
+
+      <!-- Built-in Offline Ambient Sound Mixer -->
+      <div class="modal-body" id="musicAmbientPane" hidden>
+        <p class="setting-desc">امزج بين الأصوات الطبيعية المولّدة محلياً بدون إنترنت لتحصل على جو تركيز مثالي:</p>
+
+        <div class="ambient-card">
+          <div class="ambient-row-top">
+            <div>
+              <strong>مطر هادئ</strong>
+              <p class="setting-desc">رذاذ مطر ناعم مريح للأذن</p>
+            </div>
+            <button type="button" class="mini-switch ambient-toggle" data-sound="rain" aria-pressed="false">متوقف</button>
+          </div>
+          <input class="range-slider ambient-vol" data-sound="rain" type="range" min="0" max="1" step="0.02" value="0.45" aria-label="صوت المطر" />
+        </div>
+
+        <div class="ambient-card">
+          <div class="ambient-row-top">
+            <div>
+              <strong>أمواج البحر</strong>
+              <p class="setting-desc">إيقاع أمواج بطيء ومهدّئ</p>
+            </div>
+            <button type="button" class="mini-switch ambient-toggle" data-sound="waves" aria-pressed="false">متوقف</button>
+          </div>
+          <input class="range-slider ambient-vol" data-sound="waves" type="range" min="0" max="1" step="0.02" value="0.4" aria-label="صوت الأمواج" />
+        </div>
+
+        <div class="ambient-card">
+          <div class="ambient-row-top">
+            <div>
+              <strong>ضوضاء بنية دافئة</strong>
+              <p class="setting-desc">تعزل الضجيج المحيط وتساعد على التركيز العميق</p>
+            </div>
+            <button type="button" class="mini-switch ambient-toggle" data-sound="brown" aria-pressed="false">متوقف</button>
+          </div>
+          <input class="range-slider ambient-vol" data-sound="brown" type="range" min="0" max="1" step="0.02" value="0.35" aria-label="صوت الضوضاء البنية" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Studio Modal -->
+  <div class="modal-backdrop" id="bgModal" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="bgTitle">
+      <div class="modal-header">
+        <h2 id="bgTitle">استوديو الخلفيات</h2>
+        <button class="icon-btn modal-close" data-close="bgModal" type="button" aria-label="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <label class="drop-zone">
+          <input id="bgFileInput" type="file" accept="image/*" hidden />
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <div>
+            <strong>رفع صورة خلفية من جهازك</strong>
+            <p class="setting-desc">PNG / JPG / WebP — تُحفظ على جهازك وتعمل أوف لاين</p>
+          </div>
+        </label>
+
+        <h3 class="sub-heading">خلفيات جاهزة عصرية</h3>
+        <div class="bg-gallery" id="bgGallery">
+          <button type="button" class="bg-tile active" data-bg-opt="default">
+            <span class="bg-preview bg-prev-default"></span>
+            <span class="bg-tile-name">نيلي عصري</span>
+          </button>
+          <button type="button" class="bg-tile" data-bg-opt="aurora">
+            <span class="bg-preview bg-prev-aurora"></span>
+            <span class="bg-tile-name">شفق قطبي</span>
+          </button>
+          <button type="button" class="bg-tile" data-bg-opt="stars">
+            <span class="bg-preview bg-prev-stars"></span>
+            <span class="bg-tile-name">سماء ليلية</span>
+          </button>
+          <button type="button" class="bg-tile" data-bg-opt="sunset">
+            <span class="bg-preview bg-prev-sunset"></span>
+            <span class="bg-tile-name">غروب دافئ</span>
+          </button>
+          <button type="button" class="bg-tile" data-bg-opt="forest">
+            <span class="bg-preview bg-prev-forest"></span>
+            <span class="bg-tile-name">غابة هادئة</span>
+          </button>
+          <button type="button" class="bg-tile" data-bg-opt="ocean">
+            <span class="bg-preview bg-prev-ocean"></span>
+            <span class="bg-tile-name">أعماق المحيط</span>
+          </button>
+          <button type="button" class="bg-tile" data-bg-opt="oled">
+            <span class="bg-preview bg-prev-oled"></span>
+            <span class="bg-tile-name">أسود OLED</span>
+          </button>
+          <button type="button" class="bg-tile" data-bg-opt="rose">
+            <span class="bg-preview bg-prev-rose"></span>
+            <span class="bg-tile-name">ضباب وردي</span>
+          </button>
+        </div>
+
+        <div id="customBgsWrap" hidden>
+          <h3 class="sub-heading">خلفياتك المرفوعة</h3>
+          <div class="bg-gallery" id="customBgsGallery"></div>
+        </div>
+
+        <div class="bg-sliders">
+          <div class="slider-field">
+            <div class="slider-label-row">
+              <span>ضبابية الخلفية</span>
+              <span id="bgBlurLabel" dir="ltr">4px</span>
+            </div>
+            <input id="bgBlurSlider" class="range-slider" type="range" min="0" max="24" step="1" value="4" />
+          </div>
+          <div class="slider-field">
+            <div class="slider-label-row">
+              <span>تعتيم لوضوح الأرقام</span>
+              <span id="bgDimLabel" dir="ltr">35%</span>
+            </div>
+            <input id="bgDimSlider" class="range-slider" type="range" min="0" max="85" step="1" value="35" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <h2 id="settingsTitle">الإعدادات والمظهر</h2>
+        <button class="icon-btn modal-close" data-close="settingsModal" type="button" aria-label="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-row">
+          <div>
+            <strong>المظهر</strong>
+            <p class="setting-desc">اختر الوضع الداكن المريح للعين أو الفاتح</p>
+          </div>
+          <div class="segmented-small" id="themeSwitcher">
+            <button type="button" data-theme-opt="dark" class="active">داكن</button>
+            <button type="button" data-theme-opt="light">فاتح</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>لون الحلقة والإضاءة</strong>
+            <p class="setting-desc">خصّص الهوية البصرية للميقات</p>
+          </div>
+          <div class="accent-swatches" id="accentSwatches">
+            <button type="button" class="swatch swatch-cyan active" data-accent-opt="cyan" title="سماوي" aria-label="سماوي"></button>
+            <button type="button" class="swatch swatch-violet" data-accent-opt="violet" title="بنفسجي" aria-label="بنفسجي"></button>
+            <button type="button" class="swatch swatch-emerald" data-accent-opt="emerald" title="زمردي" aria-label="زمردي"></button>
+            <button type="button" class="swatch swatch-amber" data-accent-opt="amber" title="كهرماني" aria-label="كهرماني"></button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>نغمة التنبيه</strong>
+            <p class="setting-desc">الصوت عند انتهاء المؤقت أو جولة التركيز</p>
+          </div>
+          <div class="setting-inline">
+            <select id="alarmSoundSelect" class="styled-select" aria-label="اختيار نغمة التنبيه">
+              <option value="chime">جرس هادئ</option>
+              <option value="crystal">نغمة كريستال</option>
+              <option value="digital">تنبيه رقمي</option>
+              <option value="gentle">موجة ناعمة</option>
+            </select>
+            <button id="testSoundBtn" class="chip-btn" type="button">تجربة</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>صوت التكتكة</strong>
+            <p class="setting-desc">نبض خافت مع كل ثانية أثناء التشغيل</p>
+          </div>
+          <button id="tickSoundToggle" class="mini-switch" type="button" aria-pressed="false">معطّل</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>إبقاء الشاشة مضاءة</strong>
+            <p class="setting-desc">منع قفل الشاشة أثناء تشغيل المؤقتات الطويلة</p>
+          </div>
+          <button id="wakeLockToggle" class="mini-switch" type="button" aria-pressed="false">معطّل</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>الأرقام العربية (٠١٢٣)</strong>
+            <p class="setting-desc">عرض الأرقام بالصيغة العربية المشرقية أو العالمية</p>
+          </div>
+          <button id="arabicDigitsToggle" class="mini-switch" type="button" aria-pressed="false">0123</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>إشعارات المتصفح</strong>
+            <p class="setting-desc">تنبيهك حتى لو كنت في تبويب آخر</p>
+          </div>
+          <button id="notifyBtn" class="chip-btn" type="button">تفعيل الإشعارات</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>العمل بدون إنترنت (PWA)</strong>
+            <p class="setting-desc" id="pwaStatusDesc">يتم تخزين التطبيق محلياً للعمل أوف لاين</p>
+          </div>
+          <span class="chip-btn chip-accent" id="pwaStatusBadge">جاهز ✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div class="modal-backdrop" id="shortcutsModal" hidden>
+    <div class="modal-card modal-narrow" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+      <div class="modal-header">
+        <h2 id="shortcutsTitle">اختصارات لوحة المفاتيح</h2>
+        <button class="icon-btn modal-close" data-close="shortcutsModal" type="button" aria-label="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body shortcuts-list">
+        <div class="shortcut-row"><span>بدء أو إيقاف مؤقت</span><kbd>Space</kbd></div>
+        <div class="shortcut-row"><span>لفة / <bdi dir="ltr">+1</bdi> دقيقة / تخطي</span><kbd>L</kbd></div>
+        <div class="shortcut-row"><span>إعادة ضبط</span><kbd>R</kbd></div>
+        <div class="shortcut-row"><span>وضع ملء الشاشة</span><kbd>F</kbd></div>
+        <div class="shortcut-row"><span>فتح مشغل الموسيقى</span><kbd>P</kbd></div>
+        <div class="shortcut-row"><span>فتح استوديو الخلفيات</span><kbd>B</kbd></div>
+        <div class="shortcut-row"><span>كتم أو تشغيل الصوت</span><kbd>M</kbd></div>
+        <div class="shortcut-row"><span>التبديل بين الأوضاع</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+        <div class="shortcut-row"><span>إغلاق النوافذ أو الخروج</span><kbd>Esc</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Preset Modal -->
+  <div class="modal-backdrop" id="presetModal" hidden>
+    <div class="modal-card modal-narrow" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
+      <div class="modal-header">
+        <h2 id="presetModalTitle">حفظ مؤقت مخصص</h2>
+        <button class="icon-btn modal-close" data-close="presetModal" type="button" aria-label="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="presetForm" class="modal-body">
+        <label class="form-field">
+          <span>اسم المؤقت</span>
+          <input id="presetNameInput" type="text" maxlength="32" placeholder="مثال: مذاكرة رياضيات" required />
+        </label>
+        <div class="preset-preview" dir="ltr" id="presetPreviewTime">00:00:00</div>
+        <button class="btn-solid-full" type="submit">حفظ المؤقت</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Timer Completed Alert Modal -->
+  <div class="modal-backdrop" id="alarmModal" hidden>
+    <div class="modal-card modal-narrow alarm-card" role="alertdialog" aria-modal="true" aria-labelledby="alarmTitle">
+      <div class="alarm-pulse-icon" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </div>
+      <h2 id="alarmTitle">انتهى الوقت!</h2>
+      <p id="alarmSubtitle" class="alarm-sub">اكتمل المؤقت التنازلي بنجاح.</p>
+      <div class="alarm-actions">
+        <button id="alarmSnoozeBtn" class="chip-btn" type="button"><bdi dir="ltr">+5</bdi> دقائق</button>
+        <button id="alarmDismissBtn" class="btn-solid" type="button">حسناً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
